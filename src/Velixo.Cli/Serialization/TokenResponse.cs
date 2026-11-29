@@ -18,6 +18,13 @@ public sealed class TokenResponse
     [JsonPropertyName("refresh_token")]
     public string? RefreshToken { get; set; }
 
+    /// <summary>
+    /// Gets or sets how many seconds the refresh token lasts unused, as draft-ietf-oauth-refresh-token-expiration
+    /// names it. Null from a server that does not say, as the Velixo server before RD-16309 does not.
+    /// </summary>
+    [JsonPropertyName("refresh_token_expires_in")]
+    public long? RefreshTokenExpiresIn { get; set; }
+
     [JsonPropertyName("scope")]
     public string? Scope { get; set; }
 
