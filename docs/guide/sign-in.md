@@ -31,7 +31,7 @@ Without a terminal, `velixo login` does this by itself. It prints `{ status: "au
 
 ## Jobs that cannot sign in
 
-`velixo auth token` prints the profile's refresh token, for `VELIXO_TOKEN` in a job. The gateway replaces a refresh token each time it is used, and refuses one that was already used: a second job that presents the same token ends the session for both. Give each job its own token, and never run two jobs on one token at the same time. A session lasts at most 30 days, after which someone must sign in again.
+`velixo auth token` prints the profile's refresh token, for `VELIXO_TOKEN` in a job. The gateway replaces a refresh token each time it is used, and refuses one that was already used: a second job that presents the same token ends the session for both. Give each job its own token, and never run two jobs on one token at the same time. A session ends after 90 days without use, after which someone must sign in again.
 
 ## When it fails
 

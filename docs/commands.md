@@ -491,7 +491,7 @@ Each text holds at most 4,096 characters; the server refuses a longer one with e
 | `CONFIG_INVALID` | 2 | `config.json` or `.velixo.json` is not valid JSON. |
 | `BUILDER_REFUSAL` | 3 | A builder answered with a question instead of a plan or a batch. `message` holds the question verbatim, usually an `ERROR:` text. |
 | `NOT_SIGNED_IN` | 4 | No sign-in on the profile, or the server does not know the caller. |
-| `SESSION_ENDED` | 4 | The 30-day session ended, or the server refused the token even after a refresh. |
+| `SESSION_ENDED` | 4 | The session ended after 90 days without use, or the server refused the token even after a refresh. |
 | `ACCESS_DENIED` | 4 | Velixo refused the caller: no access to the AI tools, no credits or no account. |
 | `SIGN_IN_FAILED` | 4 | The sign-in did not complete. Exit 1 when the sign-in server itself failed. |
 | `CREDENTIALS_INVALID` | 4 | `credentials.json` is not valid. Sign in again. |

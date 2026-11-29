@@ -148,7 +148,7 @@ velixo login --env nx-staging
 For jobs that cannot sign in, set `VELIXO_TOKEN`. It holds a refresh token, which `velixo auth token` prints for the current profile. Two limits apply:
 
 - The server replaces a refresh token every time it is used, and refuses one that was already used: a second job that presents the same token ends the session for both. Give each job its own token, and never run two jobs on one token at once.
-- A refresh token ends with the 30-day session. After that, sign in again.
+- A session ends after 90 days without use. After that, sign in again.
 
 ## Running in a container
 
