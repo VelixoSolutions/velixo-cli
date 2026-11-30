@@ -3,28 +3,28 @@
 class Velixo < Formula
   desc "Query an ERP, run ERP commands and imports from the command line"
   homepage "https://github.com/VelixoSolutions/velixo-cli"
-  version "1.1.1"
+  version "1.2.0"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.1.1/velixo-1.1.1-osx-arm64.tar.gz"
-      sha256 "2e4ad587d6a219572abeb414d28a237c4184a20d73b36ee06dda59555d7f080c"
+      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.2.0/velixo-1.2.0-osx-arm64.tar.gz"
+      sha256 "8648534d35f1e17518a85f36495539e4e2f15764a4922f2eeec0d3277600a631"
     end
     on_intel do
-      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.1.1/velixo-1.1.1-osx-x64.tar.gz"
-      sha256 "f89e2b7b6f9b2a891656dc2934d5e579906eaca54243b0e46b2182bed334e171"
+      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.2.0/velixo-1.2.0-osx-x64.tar.gz"
+      sha256 "ea7a1c96c136f7a56f0f928c5adae3b46cac53ba883134230d8e168a8dd0f9f9"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.1.1/velixo-1.1.1-linux-arm64.tar.gz"
-      sha256 "3569112274afee322cd1731d9b9f8f790b980fe4fcb810350496531101aa03d1"
+      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.2.0/velixo-1.2.0-linux-arm64.tar.gz"
+      sha256 "99416bb7b8a3b86f3b754d0cc9f38ccc7fcda15cb008c1f40b835024c79bcf5b"
     end
     on_intel do
-      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.1.1/velixo-1.1.1-linux-x64.tar.gz"
-      sha256 "80771fc1ad6c3aae02a72fb8e49d4885aa75f26efd0075687d190b6af5d66153"
+      url "https://github.com/VelixoSolutions/velixo-cli/releases/download/v1.2.0/velixo-1.2.0-linux-x64.tar.gz"
+      sha256 "1484ff71b4878beb3fe00fead9d635d2eaaab94934145a2726dcf12a5207a5be"
     end
   end
 
