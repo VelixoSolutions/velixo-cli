@@ -15,7 +15,6 @@ COPY velixo ./velixo
 ENV HOST=0.0.0.0 \
     PORT=8080 \
     VELIXO_CONFIG_DIR=/data/velixo \
-    VELIXO_ENV=prod \
     KIOSK_IMAGE_CACHE=/data/images
 EXPOSE 8080
 

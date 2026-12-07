@@ -26,7 +26,6 @@ ENV EXPENSES_ERP=acumatica \
     VELIXO_CONNECTION=Acumatica \
     ACUMATICA_URL=https://demo.velixo.com \
     VELIXO_CONFIG_DIR=/data/velixo \
-    VELIXO_ENV=prod \
     EXPENSES_STATE=/data/state \
     PORT=8090
 EXPOSE 8090
