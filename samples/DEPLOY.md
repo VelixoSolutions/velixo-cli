@@ -27,7 +27,7 @@ The app `velixo-cli-samples` already exists, in Toronto (`yyz`). Create its volu
    |---|---|
    | `KIOSK_WAREHOUSE` | The store's warehouse. It needs a `RESERVED` location for reservations. Without it, the kiosk only reads. |
    | `OPENROUTER_API_KEY` | The key both expense demos use to read receipts. |
-   | `ACUMATICA_CONNECTION` | The CLI connection for the kiosk and the Acumatica expense demo. It defaults to `demo`. |
+   | `ACUMATICA_CONNECTION` | The CLI connection for the kiosk and the Acumatica expense demo. It defaults to `Acumatica`. |
    | `SAGEINTACCT_CONNECTION` | The CLI connection for the Sage Intacct expense demo. It defaults to `skyline`. |
    | `ACUMATICA_URL`, `ACUMATICA_COMPANY` | The Acumatica instance and company, for the link in the reply. The address defaults to `https://demo.velixo.com`. |
    | `SAGE_EXPENSE_URL_TEMPLATE` | A link to a Sage Intacct expense report, with `{id}` in place of its key. |

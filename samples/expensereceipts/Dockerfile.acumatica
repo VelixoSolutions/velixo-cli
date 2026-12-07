@@ -23,7 +23,7 @@ COPY static ./static
 COPY velixo ./velixo
 
 ENV EXPENSES_ERP=acumatica \
-    VELIXO_CONNECTION=demo \
+    VELIXO_CONNECTION=Acumatica \
     ACUMATICA_URL=https://demo.velixo.com \
     VELIXO_CONFIG_DIR=/data/velixo \
     EXPENSES_STATE=/data/state \

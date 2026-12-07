@@ -38,7 +38,7 @@ set -a; . ./.env; set +a
 python app.py
 ```
 
-Open <http://localhost:8090>, attach a photo of a receipt, and send it. The phone number at the top is the employee's: on the Acumatica demo at `demo.velixo.com` (connection `demo`), `+1 777 345 2246` is Maxwell Baker.
+Open <http://localhost:8090>, attach a photo of a receipt, and send it. The phone number at the top is the employee's: on the Acumatica demo at `demo.velixo.com` (connection `Acumatica`), `+1 777 345 2246` is Maxwell Baker.
 
 | Variable | Meaning |
 |---|---|
