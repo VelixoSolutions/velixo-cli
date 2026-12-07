@@ -10,7 +10,7 @@ mkdir -p "$VELIXO_CONFIG_DIR" /data/images /data/state/acumatica /data/state/sag
 (
     cd /app/inventorychecker
     export HOST=127.0.0.1 PORT=8081 KIOSK_IMAGE_CACHE=/data/images
-    export VELIXO_CONNECTION="${ACUMATICA_CONNECTION:-demo}"
+    export VELIXO_CONNECTION="${ACUMATICA_CONNECTION:-Acumatica}"
     exec node server.mjs
 ) &
 
@@ -28,7 +28,7 @@ expenses() {
 }
 
 export ACUMATICA_URL="${ACUMATICA_URL:-https://demo.velixo.com}"
-expenses acumatica 8091 ACUMATICA "${ACUMATICA_CONNECTION:-demo}"
+expenses acumatica 8091 ACUMATICA "${ACUMATICA_CONNECTION:-Acumatica}"
 expenses sageintacct 8092 SAGEINTACCT "${SAGEINTACCT_CONNECTION:-skyline}"
 
 caddy run --config /app/deploy/Caddyfile --adapter caddyfile &
