@@ -2,7 +2,7 @@
 #   docker build -f Dockerfile.sageintacct -t expense-receipts-sageintacct .
 # Pin a CLI version with --build-arg VELIXO_VERSION=1.0.0; the default is the latest release.
 # Sign the CLI in once: open the URL it prints on any device and enter the code. The sign-in lives on the velixo volume:
-#   docker run -it --rm -v velixo-sageintacct:/data/velixo expense-receipts-sageintacct velixo login --env nx-dev --no-browser
+#   docker run -it --rm -v velixo-sageintacct:/data/velixo expense-receipts-sageintacct velixo login --no-browser
 # Run:
 #   docker run -d --env-file .env.sageintacct -v velixo-sageintacct:/data/velixo -v state-sageintacct:/data/state -p 8090:8090 expense-receipts-sageintacct
 FROM python:3.13-slim
@@ -25,6 +25,7 @@ COPY velixo ./velixo
 ENV EXPENSES_ERP=sageintacct \
     VELIXO_CONNECTION=skyline \
     VELIXO_CONFIG_DIR=/data/velixo \
+    VELIXO_ENV=prod \
     EXPENSES_STATE=/data/state \
     PORT=8090
 EXPOSE 8090

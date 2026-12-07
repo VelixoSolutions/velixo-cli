@@ -23,6 +23,7 @@ COPY expensereceipts/velixo expensereceipts/velixo
 COPY deploy deploy
 
 ENV VELIXO_CONFIG_DIR=/data/velixo \
+    VELIXO_ENV=prod \
     PORT=8080
 EXPOSE 8080
 
