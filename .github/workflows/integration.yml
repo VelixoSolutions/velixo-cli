@@ -12,7 +12,7 @@ name: Integration
 #
 # A test that fails on a timeout, such as HTTP 524 from a slow ERP, runs once more (scripts/live-tests.sh).
 #
-# Seed it (and again whenever a run says the session ended):
+# Seed it (and again whenever a run says the session ended; CONTRIBUTING.md, "When the sign-in ends"):
 #   velixo login --profile it --env nx-dev
 #   velixo auth token --profile it | gh secret set VELIXO_IT_TOKEN
 #   then never use the profile 'it' again: the run owns that session now.
@@ -173,6 +173,6 @@ jobs:
       branch-name: ${{ github.ref_name }}
       style: attention
       link-title: How to seed the token
-      link-url: ${{ github.server_url }}/${{ github.repository }}/blob/main/.github/workflows/integration.yml
+      link-url: ${{ github.server_url }}/${{ github.repository }}/blob/main/CONTRIBUTING.md#when-the-sign-in-ends
     secrets:
       webhook-uri: ${{ secrets.TEAMS_BUILD_NOTIFICATIONS_WEBHOOK_URI }}
