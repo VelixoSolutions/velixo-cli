@@ -37,7 +37,10 @@ public sealed class StoredCredentials
     [JsonPropertyName("signedInAt")]
     public DateTimeOffset SignedInAt { get; set; }
 
-    /// <summary>Gets or sets when the gateway session ends at the latest, whatever the refreshes.</summary>
+    /// <summary>
+    /// Gets or sets when the gateway session ends: the end of the refresh token's life if it goes unused,
+    /// moved on by every refresh, or a fixed end on a server that does not say how long its refresh token lasts.
+    /// </summary>
     [JsonPropertyName("sessionExpiresAt")]
     public DateTimeOffset? SessionExpiresAt { get; set; }
 

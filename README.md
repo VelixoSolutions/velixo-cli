@@ -148,7 +148,7 @@ velixo login --env nx-staging
 For jobs that cannot sign in, set `VELIXO_TOKEN`. It holds a refresh token, which `velixo auth token` prints for the current profile. Two limits apply:
 
 - The server replaces a refresh token every time it is used, and refuses one that was already used: a second job that presents the same token ends the session for both. Give each job its own token, and never run two jobs on one token at once.
-- A refresh token ends with the 30-day session. After that, sign in again.
+- A session ends after 90 days without use. After that, sign in again.
 
 ## Running in a container
 
@@ -181,6 +181,8 @@ velixo [command] --help
 ```
 
 Every command that calls a Velixo Intelligence tool sends an intent, a short sentence that says why you make the call. The server records it, so that an administrator can see why each call was made. Give it with `--intent`, or set `VELIXO_INTENT` to give one intent to a whole script. Without either, the CLI sends the command name, for example `Run from the Velixo CLI: velixo query run`. It never sends the values of your arguments there, because they can be customer data.
+
+An agent can group its calls into one conversation in the server's audit, as an MCP chat client does. Pass `--conversation-name "<a short title>"` on the first call: it prints the key the server gives the conversation on stderr. Pass that key with `--conversation-key` on every later call, with the same name. `VELIXO_CONVERSATION_NAME` and `VELIXO_CONVERSATION_KEY` set them for a whole script. The CLI stores neither. Without them, each call stands alone.
 
 ### Sign in and check the setup
 
@@ -371,6 +373,7 @@ An employee texts a photo of a receipt, by SMS or in a Telegram bot. The app fin
 | Files | `files stage`, `files download` |
 | Import scenarios (Acumatica) | `import scenarios`, `import run` |
 | Notifications | `notify` |
+| Feedback to Velixo R&D | `feedback` |
 | Discovery | `tools list`, `tools guidance`, `help --all` |
 | Configuration | `config get`, `config set`, `config list`, `config path`, `version` |
 
@@ -389,6 +392,7 @@ An employee texts a photo of a receipt, by SMS or in a Telegram bot. The app fin
 | `--output` | `json` (default when stdout is not a terminal or an AI agent is detected), `table` (default otherwise) or `csv`. |
 | `--quiet` | Print no progress on stderr; warnings and errors still print. |
 | `--no-color` | Turn colors off. |
+| `--links` | Ask a query for the record each cell opens, in JSON and CSV too. A table's links open on a click only in a terminal that supports hyperlinks (OSC 8), such as Windows Terminal, the Visual Studio Code terminal, iTerm2, or Ghostty; the default macOS Terminal app shows no link, so use `--links` with `--output csv` there. |
 | `--non-interactive` | Never prompt. |
 | `--yes` | Confirm a write. |
 | `--timeout <seconds>` | Stop waiting after this many seconds: one budget for the whole command. |
@@ -419,7 +423,7 @@ On a non-zero exit in JSON mode, stdout holds one error document:
 | Code | Meaning | What to do |
 |---|---|---|
 | 0 | Success. A truncated query result or a warning is still a success: read `result.data.truncated` and `warnings`. | Continue. |
-| 1 | Unexpected failure: network, HTTP 5xx, a bug. | A read or a build: retry once, then report. A write (`command run`, `import run`, `notify`): never retry, it may have run; read the record, then report. |
+| 1 | Unexpected failure: network, HTTP 5xx, a bug. | A read or a build: retry once, then report. A write (`command run`, `import run`, `notify`, `feedback`): never retry, it may have run; read the record, then report. |
 | 2 | Usage error: a bad flag, or a confirmation required in non-interactive mode. | Fix the command line, or ask the user. |
 | 3 | The builder refused: instead of a plan or a batch, it asks for a decision or a value. | Put the question to the user in plain words and build again. |
 | 4 | Not signed in, the session ended, or Velixo denied access (no access to the AI tools, no credits, no account). | Run `velixo login`, or relay the reason. |
@@ -450,6 +454,8 @@ The codes you meet most often:
 | `VELIXO_URL` | The address of the Velixo server to use, as `--url` gives it. |
 | `VELIXO_CONNECTION` | The default ERP connection. |
 | `VELIXO_INTENT` | The intent for every call of a script. |
+| `VELIXO_CONVERSATION_NAME` | The conversation title for every call of a script, as `--conversation-name` gives it. |
+| `VELIXO_CONVERSATION_KEY` | The conversation key for every call of a script, as `--conversation-key` gives it. |
 | `VELIXO_TOKEN` | A refresh token for jobs that cannot sign in. |
 | `VELIXO_OUTPUT` | The default output format. |
 | `VELIXO_CONFIG_DIR` | Moves the configuration folder. |
@@ -479,9 +485,10 @@ If you are an AI agent, read this section and follow it.
 1. Run `velixo guide` for the workflow, the rules for writes and the exit codes.
 2. Run `velixo guide <command>` before you use a command for the first time, for example `velixo guide command run`. `velixo guide command` prints every page of the group.
 3. Run `velixo help --all --output json` to read the whole command tree with its flags in one call.
-4. Pass `--intent` with the user's goal on every command that calls a working tool. It is optional and defaults to the command name, but an administrator reads it to see why each call was made.
+4. Pass `--intent` with the user's goal on every command that calls a working tool. It is optional and defaults to the command name, but an administrator reads it to see why each call was made. Pass `--conversation-name "<a short title for this chat>"` too, and from the second call on, the `--conversation-key` the first call printed on stderr, so the audit shows the chat as one conversation.
 5. Every change to the ERP needs `--yes`. Check it first (`--dry-run`, `--validate-only`), describe the change to the user in business words, and wait for their yes before you add `--yes`. The CLI never assumes consent. `notify` sends at once, with no check: send only what the user asked for.
 6. Read the exit code. On a non-zero code, read `error.code` and `error.nextStep` in the JSON on stdout.
+7. When a command keeps you from doing what the user asked, or makes you work around it, run `velixo feedback` once for that problem, then carry on. Describe the command, not the user's data.
 
 When the CLI detects an agent (`CLAUDECODE`, `CURSOR_AGENT`, `CODEX_SANDBOX`, `CODEX_THREAD_ID`, `GEMINI_CLI`, `CLINE_ACTIVE`, `OPENCODE`, `KIRO_SESSION_ID` or `AI_AGENT`), it turns on non-interactive mode: it never prompts and never opens a browser.
 
@@ -495,6 +502,7 @@ The CLI sends no telemetry of its own. The Velixo server records every call with
 - [docs/commands.md](docs/commands.md): every command, flag and output.
 - [docs/guide/](docs/guide/get-started.md): the pages that `velixo guide` prints.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version.
+- [Velixo CLI documentation](https://help.velixo.com/doc/main/velixo-cli/) on help.velixo.com: the customer guides and reference. [CONTRIBUTING.md](CONTRIBUTING.md#help-center-documentation) says how to edit them.
 
 ## Feedback
 

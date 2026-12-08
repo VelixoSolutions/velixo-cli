@@ -7,6 +7,40 @@ All notable changes to the Velixo CLI are listed here. The format follows [Keep 
 ### Changed
 
 - The CLI reads a task's answer only from `response`, the field the server uses since RD-13757, and no longer from `textualResponse`. It needs a Velixo server with RD-13757, which every environment runs since this release.
+## [1.2.0] - 2026-11-29
+
+### Added
+
+- `--conversation-name TITLE` and `--conversation-key KEY` (or `VELIXO_CONVERSATION_NAME` and `VELIXO_CONVERSATION_KEY`) let an agent group its calls into one conversation in the server's audit, as an MCP chat client does. The CLI sends them as `conversationName` and `conversationKey`. A call with a name and no key prints the key the server gives it on stderr, for the agent to pass on every later call. (RD-16013)
+- `feedback` reports to Velixo R&D what kept a command from doing what the user needed, and the change you propose, through the server's `submit_feedback` tool (`--tool`, `--category`, `--severity`, `--attempted`, `--problem`, `--proposed-change`, `--workaround`). `--tool` takes a command such as `"query run"` and sends the tool it calls. `velixo guide` tells an agent to send one report per problem, without asking the user first. (RD-16013)
+
+### Changed
+
+- A sign-in ends after 90 days without use, instead of 30 days after it started. An app that runs the CLI, such as a kiosk or a bot, stays signed in for as long as it calls Velixo at least once every 90 days. This needs a Velixo server with the same change; against an older server, a sign-in still ends 30 days after it started. (RD-16309)
+- A `query run` table at a terminal asks for links to the records only with `--links`, as JSON and CSV already did. On an Acumatica instance, the Velixo customization looks up each linked row's screen while the query runs, so a table of 250 AR invoices took 9 seconds with links and 0.3 seconds without. Pass `--links` to get the clickable cells back. (RD-15799)
+- On Acumatica, with a Velixo customization that opens records when they are clicked, links cover every row of a window instead of its first 1,000, and cost the query no time. A table without a NoteID, such as `Branch` or `SOOrderShipment`, has no links; query FROM the document it belongs to instead. (RD-15799)
+
+### Fixed
+
+- Every command no longer prints a warning that starts with `conversationKey:`. The server adds a conversation key to each call that sends none, for a chat client to send back; the CLI now takes it out of the output and the error messages. (RD-16013)
+
+## [1.1.1] - 2026-11-20
+
+### Fixed
+
+- At a terminal, `query run` prints a window that fits on the screen as a table, with the footer that names the rest, even when the query matches more rows. It used to open the full-screen viewer for any partial result, so `--top 1` fetched one more row per call to fill the screen, rows the user had not asked for. The viewer now opens only for a window taller than the screen. (RD-15733)
+
+## [1.1.0] - 2026-11-14
+
+### Added
+
+- Links to ERP records. At a terminal, the cells of a `query run` table that name a record open it on a click (a terminal hyperlink), in the table and in the full-screen viewer, as the Velixo Intelligence chat does. A `command run` table that saved a record ends with its link, as `Saved SO SO005396: https://…`; on Sage Intacct it names the record by its ID, such as the vendor ID, not by its internal record number. Acumatica and Sage Intacct; Business Central has no links. A link opens on a click only in a terminal that supports OSC 8 hyperlinks, such as Windows Terminal, the Visual Studio Code terminal, iTerm2, or Ghostty; the default macOS Terminal app shows the text with no link. (RD-14754)
+- `--links` asks a query for the links in JSON (`result.data.recordLinks`, as the server sends them) and CSV (a `URL` column beside each linked column) too. An agent or a pipe gets no links unless it passes `--links`, since they cost the server time. `--all` keeps the links of every window. With `--links`, a table that cannot show a hyperlink (not at a terminal, `TERM=dumb`, or a legacy Windows console) shows the URLs in a column instead; without it, such a table asks for no links.
+
+### Fixed
+
+- `login --complete` stops when `--timeout` runs out, with exit 124 and the command that goes on waiting. It used to wait until the code expired, whatever `--timeout` said. The pending sign-in stays, so running `login --complete` again can still finish it.
+- `query run` and `query workbook` no longer say that a query with a required parameter left out "matches nothing". Depending on the query, it can also ignore that filter and return too many rows, so the warning now says the query either ignores the filter or returns no rows.
 
 ## [1.0.5] - 2026-11-10
 
@@ -70,6 +104,9 @@ Initial release. The CLI is one binary named `velixo` for Linux, macOS and Windo
 - Agent detection from environment variables, which turns on non-interactive mode and goes to the server for its telemetry. The CLI sends no telemetry of its own.
 - Binaries for `win-x64`, `win-arm64`, `osx-x64`, `osx-arm64`, `linux-x64`, `linux-arm64` and `linux-musl-x64`, the install scripts `install.sh` and `install.ps1`, and `checksums.txt` on every GitHub Release. The release workflow signs the Windows binaries with the Velixo EV certificate and signs and notarizes the macOS binaries once their keys are set up.
 
+[1.2.0]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.2.0
+[1.1.1]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.1.1
+[1.1.0]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.1.0
 [1.0.5]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.0.5
 [1.0.4]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.0.4
 [1.0.3]: https://github.com/VelixoSolutions/velixo-cli/releases/tag/v1.0.3

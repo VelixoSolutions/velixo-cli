@@ -191,14 +191,19 @@ public sealed class CliServices
 
     private static IMcpClient CreateMcpClient(CliServices services) =>
         new ActivityMcpClient(
-            new StreamableHttpMcpClient(
-                services.Http,
-                services.Settings.McpUrl,
-                services.AccessTokens,
-                services.Profiles,
-                services.Settings.ProfileName,
-                services.Settings.Agent,
-                CliInfo.Version),
+            new ConversationMcpClient(
+                new StreamableHttpMcpClient(
+                    services.Http,
+                    services.Settings.McpUrl,
+                    services.AccessTokens,
+                    services.Profiles,
+                    services.Settings.ProfileName,
+                    services.Settings.Agent,
+                    CliInfo.Version),
+                services.Settings.ConversationName,
+                services.Settings.ConversationKey,
+                key => services.Output.Note(
+                    $"Conversation key: {key}. Pass --conversation-key {key} on every later call of this conversation.")),
             services.Output);
 
     private static IAccessTokenProvider CreateAccessTokenProvider(CliServices services) =>

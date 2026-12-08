@@ -14,7 +14,7 @@ velixo query run 3 --param "As Of Date=2026-09-30" --intent "Month-end AR review
 - `--query FILE` runs one query from a text file, such as the `.vql` file `velixo query build --save ar.vql` wrote, or `-` for stdin.
 - `--inquiry NAME` runs a saved generic inquiry as saved.
 
-An agent is never prompted and never paged: it gets one window of `--top` rows, with `truncated` and `totalCount`, and reads more with `--skip` or `--all`. (At a terminal, a person is asked for missing values and scrolls through the rows with the arrow keys, under column headers that stay on screen.)
+An agent is never prompted and never paged: it gets one window of `--top` rows, with `truncated` and `totalCount`, and reads more with `--skip` or `--all`. (At a terminal, a person is asked for missing values and scrolls with the arrow keys through a window taller than the screen, under column headers that stay on screen; a window that fits prints as a table.)
 
 ## Passing the values
 
@@ -29,7 +29,7 @@ Every value the user gave became a `{{Placeholder}}` at build time, and the quer
 Before the run, the CLI reads the `DECLARE` lines and warns on stderr:
 
 - for a key that matches no parameter. Acumatica discards an unknown key without an error, so the query answers for no value, or for its default, and looks as if it worked. Read the warning and fix the label.
-- for a `REQUIRED` parameter with no `DEFAULT` and no value. The query then matches nothing.
+- for a `REQUIRED` parameter with no `DEFAULT` and no value. The query then either ignores that filter, and returns rows that look like a real answer, or returns no rows.
 
 Never ignore these warnings. On Sage Intacct and Business Central, an unknown key on `--query` is refused, and the error lists the keys the query takes.
 
@@ -67,6 +67,14 @@ A plan of one query prints the same document as `--query`: `{ taskId, status, re
 - A column with `allowedValues` lists its codes as `{ value, label }`. Use it to name a code: `A` is Active. It is not a whitelist. A row can hold a retired code, a comma-joined pair from a multi-select field, or free text, so never call a value invalid because the list omits it.
 - `truncated: true` and a `warning` mean the ERP matched more rows than the call returned. The CLI repeats the warning on stderr. Never analyse or present those rows as the whole answer. Their absence is what makes a result complete: the last window of a paged walk carries neither.
 - With `--output table`, a footer names the window: `rows 1 to 250 of 1,204; add --skip 250 or --all for the rest`. With `--output csv`, a plan of more than one item is refused.
+
+### Links to the records
+
+`--links` asks the ERP for the record each cell opens, and `result.data.recordLinks` then says which cells open one: on a column with `keys`, the link is `baseUrl` + `ScreenId=` + the screen, then `&` + name + `=` + the URL-encoded value of each key column; on a column with `rest: true`, it is `baseUrl` + the string. They cover only records of the table the query selects FROM: on Acumatica every row of the window, and on Sage Intacct its first 1,000 rows. Saved inquiries and Business Central have none. On Acumatica, a link opens the record's screen when it is clicked, so a query costs no more with links than without, and a row is linked whatever key fields the query selects, as long as it returns the one that names the record, such as `RefNbr` or `OrderNbr`. A table without a NoteID, such as `Branch`, `CurrencyRateType` or `SOOrderShipment`, gets no links; select FROM the document it belongs to instead. When the user wants links, pass `--links`; never ask the build for a link column: the server builds the links. Ask for them only when the user wants links: they cost time and room.
+
+With `--links`, a table at a terminal opens the record on a click on its cell (a terminal hyperlink). CSV, and a table that cannot show a hyperlink (not at a terminal, `TERM=dumb`, or a legacy Windows console), get a `URL` column beside each linked column instead. Without `--links`, no output asks for links, not even a table at a terminal.
+
+A cell opens on a click only in a terminal that supports OSC 8 hyperlinks, such as Windows Terminal, the Visual Studio Code terminal, iTerm2, and Ghostty. The default macOS Terminal app prints the text with no link, and the CLI cannot tell. When the user runs it, pass `--links` with `--output csv` or `--output json`, which carry the URLs themselves.
 
 ### Empty and all-zero results
 

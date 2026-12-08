@@ -27,7 +27,7 @@ The app `velixo-cli-samples` already exists, in Toronto (`yyz`). Create its volu
    |---|---|
    | `KIOSK_WAREHOUSE` | The store's warehouse. It needs a `RESERVED` location for reservations. Without it, the kiosk only reads. |
    | `OPENROUTER_API_KEY` | The key both expense demos use to read receipts. |
-   | `ACUMATICA_CONNECTION` | The CLI connection for the kiosk and the Acumatica expense demo. It defaults to `demo`. |
+   | `ACUMATICA_CONNECTION` | The CLI connection for the kiosk and the Acumatica expense demo. It defaults to `Acumatica`. |
    | `SAGEINTACCT_CONNECTION` | The CLI connection for the Sage Intacct expense demo. It defaults to `skyline`. |
    | `ACUMATICA_URL`, `ACUMATICA_COMPANY` | The Acumatica instance and company, for the link in the reply. The address defaults to `https://demo.velixo.com`. |
    | `SAGE_EXPENSE_URL_TEMPLATE` | A link to a Sage Intacct expense report, with `{id}` in place of its key. |
@@ -42,10 +42,10 @@ The app `velixo-cli-samples` already exists, in Toronto (`yyz`). Create its volu
 
    ```sh
    fly ssh console --app velixo-cli-samples
-   velixo login --env nx-dev --no-browser
+   velixo login --no-browser
    ```
 
-   Open the URL it prints in a browser on any device, enter the code it prints and sign in. The command waits and finishes by itself. Open a shell first, as above: `fly ssh console -C "..."` may run the command without a terminal, and it then prints the URL and the code and exits instead of waiting. In that case, sign in in the browser and run `velixo login --profile nx-dev --complete` in the same shell.
+   Open the URL it prints in a browser on any device, enter the code it prints and sign in. The command waits and finishes by itself. Open a shell first, as above: `fly ssh console -C "..."` may run the command without a terminal, and it then prints the URL and the code and exits instead of waiting. In that case, sign in in the browser and run `velixo login --complete` in the same shell.
 
    The account must reach every connection the samples use. Sign in from nowhere else with the same files: two copies of one sign-in end each other's session.
 

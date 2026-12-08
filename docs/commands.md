@@ -13,10 +13,13 @@ Each command that talks to the server calls one tool of the Velixo server with t
 | `--url URL` | The address of any other Velixo server, such as `https://feature-x.velixo.com`. An address without a path gets the server's endpoint path, `/mcp`; a full endpoint URL works as well. `login --url` keeps the address in a profile named after the host. |
 | `--connection C` | The ERP connection. Optional on query and ERP-command runs: when you omit it, the CLI uses `VELIXO_CONNECTION`, `.velixo.json` or the profile's default from `velixo connections switch`, and without any of them the server picks the one usable connection, or refuses when several fit. Required on import commands. |
 | `--intent TEXT` | Why you make the call: the user's goal. The server records it so that an administrator can see why each call was made. Optional: without it and without `VELIXO_INTENT`, a command that calls a working tool sends `Run from the Velixo CLI: ` and the command name, such as `velixo query run`, and never the argument values. `VELIXO_INTENT` sets it for a whole script. |
+| `--conversation-name TITLE` | A short title for the agent's chat, such as `"Overdue invoices before month-end"`, the same on every call of it. The CLI sends it as `conversationName`, and the server's audit shows it. A call with a name and without `--conversation-key` prints on stderr, even with `--quiet`, the key the server gives the conversation: `Conversation key: ck_…. Pass --conversation-key ck_… on every later call of this conversation.` `VELIXO_CONVERSATION_NAME` sets it for a whole script. |
+| `--conversation-key KEY` | The key an earlier call of the chat printed. The CLI sends it as `conversationKey`, which ties the call to that conversation in the server's audit. A key the server does not accept, such as one from another server or user, gets a new one, printed as above. The CLI stores no key: the agent keeps it. `VELIXO_CONVERSATION_KEY` sets it for a whole script. |
 | `--output json\|table\|csv` | The output format. `json` is the default when stdout is not a terminal or an AI agent is detected, `table` otherwise. `csv` applies to query rows and any array result. |
 | `--compact` | Print the JSON document on one line. |
 | `--quiet` | Print no progress on stderr; warnings and errors still print. Also turns the spinner off. |
 | `--no-color` | Turn colors off. `NO_COLOR` does the same. |
+| `--links` | Ask `query run` for the record each cell opens in JSON and CSV too: `result.data.recordLinks`, and a URL column beside each linked column in CSV. A table at a terminal that shows hyperlinks gets them without it; with `--links`, a table that cannot shows a URL column. A link opens on a click only in a terminal that supports OSC 8 hyperlinks, such as Windows Terminal, the Visual Studio Code terminal, iTerm2, and Ghostty. The default macOS Terminal app shows the text with no link. There, use `--links` with `--output csv` or `--output json` to get the URLs. |
 | `--non-interactive` | Never prompt or open a browser. Turns on by itself when stdin is not a terminal or an agent is detected. |
 | `--yes` | Confirm a write. |
 | `--timeout SECONDS` | Stop waiting after this many seconds (exit code 124). It is one budget for the whole command, however many calls the command makes. |
@@ -135,7 +138,7 @@ Tool: `execute_query`. Needs a number or name from `velixo query list`, or exact
 | `--all` | Read every window from `--skip` until a page comes back short. Not with `--no-wait`. |
 | `--max-rows N` | The limit for `--all`. Default 10,000. |
 
-Before a `--query` or a plan runs, the CLI reads its `DECLARE` lines. A parameter that has a label is keyed by the label; one declared with `TYPE` and no label is keyed by its name. The CLI warns on stderr for every key that matches no parameter, because Acumatica discards an unknown key without an error, and for every `REQUIRED` parameter without a `DEFAULT` that has no value, because the query then matches nothing. A `--inquiry` run is not checked: the CLI cannot see the inquiry's parameters.
+Before a `--query` or a plan runs, the CLI reads its `DECLARE` lines. A parameter that has a label is keyed by the label; one declared with `TYPE` and no label is keyed by its name. The CLI warns on stderr for every key that matches no parameter, because Acumatica discards an unknown key without an error, and for every `REQUIRED` parameter without a `DEFAULT` that has no value, because without it the query either ignores that filter or returns no rows. A `--inquiry` run is not checked: the CLI cannot see the inquiry's parameters.
 
 In a plan, each query gets only the keys it declares, because Sage Intacct and Business Central refuse a key their query does not take. An item that runs a saved inquiry takes the plan's own parameters: a value given under the inquiry parameter's label replaces it, and each `{{Placeholder}}` in it takes the value given under the placeholder's name, as in `--param "BranchID=HQ"`. A parameter whose placeholder has no value is left out, so the inquiry uses its default, and the CLI warns.
 
@@ -442,6 +445,24 @@ Tool: `send_notification`.
 
 Prints the server's answer: `{ accepted, reachedNobody, recipients: [{ name, channels }], note }`. When `reachedNobody` is true, the notification is recorded but nothing pushed it to anyone, and the CLI prints a warning on stderr. Do not report the recipient as notified.
 
+## Feedback
+
+### `velixo feedback --tool COMMAND|TOOL --category CATEGORY --severity LEVEL --attempted TEXT --problem TEXT --proposed-change TEXT [--workaround TEXT]`
+
+Tool: `submit_feedback`. Reports to Velixo R&D what kept a command from doing what the user needed, and the change you propose.
+
+| Flag | Meaning |
+|---|---|
+| `--tool COMMAND\|TOOL` | The command the problem is about, such as `"query run"`, sent as the tool it calls (`execute_query`). A leading `velixo` and everything from the first flag on are dropped, so a pasted command line sends no flag values. A tool name or anything else is sent as given, lower-cased; `none` when no command does it. |
+| `--category CATEGORY` | `missing-capability`, `missing-filter`, `misleading-description`, `wrong-result`, `unclear-error`, `slow` or `other`. |
+| `--severity LEVEL` | `blocked`, `worked-around` or `minor`. |
+| `--attempted TEXT` | What the user wanted, and what you tried. |
+| `--problem TEXT` | What the command did or lacked, with the error text. |
+| `--proposed-change TEXT` | The flag, filter or wording to add or change, and what you would then have run. |
+| `--workaround TEXT` | How you got the answer anyway. Optional. |
+
+Each text holds at most 4,096 characters; the server refuses a longer one with exit 5. Prints `{ "result": { "text" } }`, the server's thanks with the report's ID. Send each report once.
+
 ## Discovery
 
 | Command | Meaning |
@@ -470,7 +491,7 @@ Prints the server's answer: `{ accepted, reachedNobody, recipients: [{ name, cha
 | `CONFIG_INVALID` | 2 | `config.json` or `.velixo.json` is not valid JSON. |
 | `BUILDER_REFUSAL` | 3 | A builder answered with a question instead of a plan or a batch. `message` holds the question verbatim, usually an `ERROR:` text. |
 | `NOT_SIGNED_IN` | 4 | No sign-in on the profile, or the server does not know the caller. |
-| `SESSION_ENDED` | 4 | The 30-day session ended, or the server refused the token even after a refresh. |
+| `SESSION_ENDED` | 4 | The session ended after 90 days without use, or the server refused the token even after a refresh. |
 | `ACCESS_DENIED` | 4 | Velixo refused the caller: no access to the AI tools, no credits or no account. |
 | `SIGN_IN_FAILED` | 4 | The sign-in did not complete. Exit 1 when the sign-in server itself failed. |
 | `CREDENTIALS_INVALID` | 4 | `credentials.json` is not valid. Sign in again. |

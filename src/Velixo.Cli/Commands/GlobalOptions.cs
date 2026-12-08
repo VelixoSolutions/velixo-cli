@@ -45,6 +45,21 @@ public sealed class GlobalOptions
         Recursive = true,
     };
 
+    public Option<string?> ConversationName { get; } = new("--conversation-name")
+    {
+        Description = "A short title for the agent's chat, the same on every call of it, which Velixo's audit shows. "
+            + "Without --conversation-key, the call prints the key the server gives the conversation on stderr.",
+        HelpName = "title",
+        Recursive = true,
+    };
+
+    public Option<string?> ConversationKey { get; } = new("--conversation-key")
+    {
+        Description = "The key an earlier call of the same chat printed, which ties this call to that conversation in Velixo's audit.",
+        HelpName = "key",
+        Recursive = true,
+    };
+
     public Option<string?> Output { get; } = CreateOutputOption();
 
     public Option<bool> Quiet { get; } = new("--quiet", "-q")
@@ -56,6 +71,12 @@ public sealed class GlobalOptions
     public Option<bool> NoColor { get; } = new("--no-color")
     {
         Description = "Never colour the output. NO_COLOR does the same.",
+        Recursive = true,
+    };
+
+    public Option<bool> Links { get; } = new("--links")
+    {
+        Description = "Ask a query for the record each cell opens: hyperlinks in a table at a terminal, a URL column in CSV, recordLinks in JSON.",
         Recursive = true,
     };
 
@@ -91,7 +112,7 @@ public sealed class GlobalOptions
     };
 
     public IReadOnlyList<Option> All =>
-        [Profile, Environment, Url, Connection, Intent, Output, Quiet, NoColor, NonInteractive, Yes, Timeout, NoWait, Compact];
+        [Profile, Environment, Url, Connection, Intent, ConversationName, ConversationKey, Output, Quiet, NoColor, Links, NonInteractive, Yes, Timeout, NoWait, Compact];
 
     /// <summary>Reads the options from a parse, leaving out any value that failed to parse.</summary>
     public CommandLineValues Read(ParseResult parse)
@@ -117,9 +138,12 @@ public sealed class GlobalOptions
             Url = Value(Url),
             Connection = Value(Connection),
             Intent = Value(Intent),
+            ConversationName = Value(ConversationName),
+            ConversationKey = Value(ConversationKey),
             Output = Value(Output),
             Quiet = Value(Quiet),
             NoColor = Value(NoColor),
+            Links = Value(Links),
             NonInteractive = Value(NonInteractive),
             Yes = Value(Yes),
             TimeoutSeconds = Value(Timeout),

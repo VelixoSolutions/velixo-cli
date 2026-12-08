@@ -34,8 +34,9 @@ internal static class QueryPager
     }
 
     /// <summary>
-    /// Shows <paramref name="first"/>, the window that starts after <paramref name="skip"/> rows. A result
-    /// whose every row fits on the screen prints as a table; any other opens the viewer. <paramref name="fetch"/>
+    /// Shows <paramref name="first"/>, the window that starts after <paramref name="skip"/> rows. A window
+    /// that fits on the screen prints as a table, with the footer that names the rest, as the window asked
+    /// for with <c>--top</c> is all the person wants to see; a taller one opens the viewer. <paramref name="fetch"/>
     /// runs the same query for the window that starts after the rows it is given.
     /// </summary>
     public static async Task PageAsync(
@@ -53,7 +54,7 @@ internal static class QueryPager
 
         TabularView? view = QueryOutput.IsQueryResult(first) ? TabularView.From(first) : null;
         var total = QueryOutput.ReadCount(first["result"]?["data"]?["totalCount"]);
-        if (view is null || total is null || view.Rows.Count == 0 || FitsOnScreen(services, view.Rows.Count, skip, total.Value, title))
+        if (view is null || total is null || view.Rows.Count == 0 || FitsOnScreen(services, view.Rows.Count, title))
         {
             WriteTitle(services, title);
             QueryOutput.WriteResult(services.Output, first, skip);
@@ -61,16 +62,20 @@ internal static class QueryPager
         }
 
         var viewer = new Viewer(services, first["result"]!["data"]!["columns"] as JsonArray, view.Columns, skip, top, total.Value, title, fetch);
-        viewer.Add(skip, view.Rows);
+        viewer.Add(skip, view.Rows, view.Links);
 
         // The viewer owns the screen and draws its own loading line, so no spinner may draw over it.
         using IDisposable held = services.Output.HoldActivities();
         await viewer.RunAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Returns whether the whole result is in this window and prints without scrolling the headers off the screen.</summary>
-    private static bool FitsOnScreen(CliServices services, int rows, int skip, long total, string? title) =>
-        skip == 0 && rows >= total && (title is null ? 0 : 1) + 2 + rows + 1 < services.Console.WindowHeight;
+    /// <summary>Returns whether this window prints without scrolling the headers off the screen: it has fewer rows than the viewer's body.</summary>
+    private static bool FitsOnScreen(CliServices services, int rows, string? title) =>
+        rows < BodyHeight(services.Console, title);
+
+    /// <summary>Gets the lines left for rows once the title, the two header lines and the bar (or the footer) are drawn.</summary>
+    private static int BodyHeight(ICliConsole console, string? title) =>
+        Math.Max(1, console.WindowHeight - (title is null ? 0 : 1) - 2 - 1);
 
     private static void WriteTitle(CliServices services, string? title)
     {
@@ -106,6 +111,7 @@ internal static class QueryPager
         private readonly ICliConsole _console = services.Console;
         private readonly bool _useColor = services.Settings.Output.UseColor;
         private readonly Dictionary<int, IReadOnlyList<string>> _rows = [];
+        private readonly Dictionary<int, IReadOnlyList<string?>> _links = [];
         private readonly int _skip = skip;
         private readonly HashSet<int> _fetchedWindows = [skip];
         private readonly List<JsonObject> _fetched = [];
@@ -119,16 +125,19 @@ internal static class QueryPager
 
         private int Width => _console.WindowWidth > 0 ? _console.WindowWidth : 80;
 
-        /// <summary>Gets the lines left for rows once the title, the two header lines and the bar are drawn.</summary>
-        private int BodyHeight => Math.Max(1, _console.WindowHeight - (title is null ? 0 : 1) - 2 - 1);
+        private int BodyHeight => QueryPager.BodyHeight(_console, title);
 
         private int LastFirstRow => (int)Math.Max(0, Math.Min(_total, int.MaxValue) - BodyHeight);
 
-        public void Add(int start, IReadOnlyList<IReadOnlyList<string>> rows)
+        public void Add(int start, IReadOnlyList<IReadOnlyList<string>> rows, IReadOnlyList<IReadOnlyList<string?>>? links)
         {
             for (var index = 0; index < rows.Count; index++)
             {
                 _rows[start + index] = rows[index];
+                if (links is not null && index < links.Count)
+                {
+                    _links[start + index] = links[index];
+                }
             }
 
             _laidOut = false;
@@ -264,7 +273,7 @@ internal static class QueryPager
 
                     if (TabularView.From(document) is { } page)
                     {
-                        Add(start, page.Rows);
+                        Add(start, page.Rows, page.Links);
                     }
                 }
 
@@ -298,7 +307,10 @@ internal static class QueryPager
             var order = _rows.Keys.Order().ToList();
             (IReadOnlyList<IReadOnlyList<string>> cells, IReadOnlyList<bool> rightAligned) =
                 QueryOutput.ForReading(columns, order.Select(row => _rows[row]).ToList());
-            var lines = services.Output.FormatTable(captions, cells, rightAligned: rightAligned).Split('\n');
+            IReadOnlyList<IReadOnlyList<string?>>? links = _links.Count == 0
+                ? null
+                : order.Select(row => _links.TryGetValue(row, out IReadOnlyList<string?>? rowLinks) ? rowLinks : []).ToList();
+            var lines = services.Output.FormatTable(captions, cells, rightAligned: rightAligned, links: links).Split('\n');
 
             _header = lines[..2];
             _lines.Clear();
@@ -307,7 +319,7 @@ internal static class QueryPager
                 _lines[order[index]] = lines[index + 2];
             }
 
-            _widest = lines.Max(line => line.Length);
+            _widest = lines.Max(Hyperlink.VisibleLength);
             _left = Math.Min(_left, Math.Max(0, _widest - Width));
             _laidOut = true;
         }
@@ -368,15 +380,14 @@ internal static class QueryPager
         }
 
         /// <summary>The part of <paramref name="line"/> the screen shows from column <paramref name="left"/>.</summary>
-        private string Cut(string line, int left) =>
-            line.Length <= left ? string.Empty : line.Substring(left, Math.Min(Width, line.Length - left));
+        private string Cut(string line, int left) => Hyperlink.Slice(line, left, Width);
 
         private void AppendLine(StringBuilder frame, string text, string? style)
         {
             frame.Append(_useColor && style is not null && text.Length > 0 ? $"{style}{text}{Reset}" : text);
 
             // A line that fills the width leaves the cursor waiting to wrap, and erasing there would erase its last character.
-            if (text.Length < Width)
+            if (Hyperlink.VisibleLength(text) < Width)
             {
                 frame.Append(ClearToEnd);
             }

@@ -13,11 +13,17 @@ public sealed record CommandLineValues
 
     public string? Intent { get; init; }
 
+    public string? ConversationName { get; init; }
+
+    public string? ConversationKey { get; init; }
+
     public string? Output { get; init; }
 
     public bool Quiet { get; init; }
 
     public bool NoColor { get; init; }
+
+    public bool Links { get; init; }
 
     public bool NonInteractive { get; init; }
 
