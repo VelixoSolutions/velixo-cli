@@ -141,8 +141,38 @@ binary, signed in with the refresh token in `secrets.VELIXO_IT_TOKEN`, and saves
 back into the secret. Before the tests, it checks the sign-in: when the session has ended, no test runs,
 and the card in Teams says to seed the token again. `scripts/live-tests.sh` runs the tests, then runs once
 more each test that failed on a timeout, such as HTTP 524 from a slow ERP. A test that fails for any
-other reason, or times out twice, fails the run. The workflow's header says how to seed the token and
-which settings it needs.
+other reason, or times out twice, fails the run. The workflow's header lists the settings it needs.
+
+### When the sign-in ends
+
+The run's card in Teams then reads "🔑 Velixo CLI: the live integration tests' sign-in ended; seed
+VELIXO_IT_TOKEN again", and no test ran. The gateway ends a session after 30 days whatever happens, so
+this comes about once a month. It also comes when someone used the token outside the workflow, or when
+a run failed before it saved the rotated token.
+
+To fix it, give the workflow a fresh refresh token. On your machine, with the GitHub CLI signed in to an
+account that can set this repository's secrets:
+
+```bash
+velixo login --profile it --env nx-dev
+```
+
+```bash
+velixo auth token --profile it | gh secret set VELIXO_IT_TOKEN --repo VelixoSolutions/velixo-cli
+```
+
+- `--env` must match the repository variable `VELIXO_IT_ENV`. Sign in as a user who sees the three
+  connections that the tests use, and choose the organization that holds them.
+- Never use the profile `it` again after that, not even for `velixo whoami`: the server rotates the
+  token on every use, so a second use spends the token that the secret holds, and the next run finds
+  the session ended. Run `velixo login --profile it` again only to seed the next token.
+- Then start the workflow by hand (Actions, Integration, Run workflow), or run
+  `gh workflow run integration.yml --repo VelixoSolutions/velixo-cli`, and check that the card reads
+  "✅ … passed" or "⚠️ … failed". A failed card means the tests ran, so the sign-in works again.
+
+When every run ends the session even right after a fresh seed, check that `secrets.VELIXO_IT_SECRETS_TOKEN`
+has not expired: without it, the run cannot save the rotated token, and the token in the secret is
+already spent.
 
 ## Releases
 
