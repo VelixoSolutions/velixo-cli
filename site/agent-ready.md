@@ -38,7 +38,8 @@ npm install -g @velixo/cli                            # or npm, on any OS
 
 ```powershell
 # Windows
-irm https://cli.velixo.com/install.ps1 | iex
+winget install Velixo.CLI
+irm https://cli.velixo.com/install.ps1 | iex          # or the install script
 ```
 
 Then check the setup:
