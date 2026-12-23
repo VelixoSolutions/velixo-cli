@@ -49,10 +49,37 @@ jobs:
           ./out/velixo --version
           ./out/velixo help --all --output json | jq -e . > /dev/null
 
+  windows-install-script:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Find the latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "VERSION=$(gh release view --json tagName --jq .tagName)" >> "$GITHUB_ENV"
+
+      # An interactive session loads PSReadLine, whose own .NET assemblies change what a script sees.
+      - name: Install with Windows PowerShell
+        shell: powershell
+        run: |
+          Import-Module PSReadLine
+          & ([scriptblock]::Create((Get-Content -Raw scripts/install.ps1))) -Version $env:VERSION
+          & "$env:LOCALAPPDATA\Programs\velixo\velixo.exe" --version
+
+      - name: Install with PowerShell 7
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\velixo" -ErrorAction SilentlyContinue
+          & ([scriptblock]::Create((Get-Content -Raw scripts/install.ps1))) -Version $env:VERSION
+          & "$env:LOCALAPPDATA\Programs\velixo\velixo.exe" --version
+
   # Only pushes to main post to Teams, as in Velixo-NextGen: a pull request's checks already show on the pull request.
   notify-ci-passed:
-    needs: build-and-test
-    if: github.event_name == 'push' && needs.build-and-test.result == 'success'
+    needs: [build-and-test, windows-install-script]
+    if: github.event_name == 'push'
     permissions:
       actions: read
       checks: read
@@ -66,8 +93,8 @@ jobs:
       webhook-uri: ${{ secrets.TEAMS_BUILD_NOTIFICATIONS_WEBHOOK_URI }}
 
   notify-build-failed:
-    needs: build-and-test
-    if: always() && github.event_name == 'push' && needs.build-and-test.result == 'failure'
+    needs: [build-and-test, windows-install-script]
+    if: always() && github.event_name == 'push' && contains(needs.*.result, 'failure')
     permissions:
       actions: read
       checks: read

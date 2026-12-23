@@ -27,10 +27,12 @@ if ($PSVersionTable.PSVersion.Major -ge 6 -and -not $IsWindows) {
     Fail 'this script is for Windows. On macOS and Linux, use: curl -fsSL https://cli.velixo.com/install.sh | sh'
 }
 
-$architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+# We intentionally don't ask .NET's RuntimeInformation: once PSReadLine is loaded, its OSArchitecture is null in
+# Windows PowerShell 5.1. PROCESSOR_ARCHITEW6432 is only set in a 32-bit process, and names the real processor.
+$architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 switch ($architecture) {
-    'X64'   { $rid = 'win-x64' }
-    'Arm64' { $rid = 'win-arm64' }
+    'AMD64' { $rid = 'win-x64' }
+    'ARM64' { $rid = 'win-arm64' }
     default { Fail "unsupported processor '$architecture'. The Velixo CLI supports x64 and arm64." }
 }
 

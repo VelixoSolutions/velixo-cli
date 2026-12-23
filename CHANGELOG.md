@@ -7,6 +7,11 @@ All notable changes to the Velixo CLI are listed here. The format follows [Keep 
 ### Changed
 
 - The CLI reads a task's answer only from `response`, the field the server uses since RD-13757, and no longer from `textualResponse`. It needs a Velixo server with RD-13757, which every environment runs since this release.
+
+### Fixed
+
+- The Windows install script works in Windows PowerShell 5.1. It stopped with "You cannot call a method on a null-valued expression" before it downloaded anything. (RD-16771)
+
 ## [1.2.0] - 2026-11-29
 
 ### Added
